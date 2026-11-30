@@ -21,9 +21,9 @@ App Store Connect, and you set it up once from Xcode.
 
 You need a paid Apple Developer Program membership and a Mac with Xcode.
 
-1. **Team ID.** Find yours at developer.apple.com → Account → Membership details. In
-   `app/Skip.env`, replace `// DEVELOPMENT_TEAM = ABCDE12345` with
-   `DEVELOPMENT_TEAM = <your team ID>`, then commit and push.
+1. **Team ID.** `app/Skip.env` sets `DEVELOPMENT_TEAM` to the team that signs the app
+   (developer.apple.com → Account → Membership details). Change it there if the team
+   changes.
 
 2. **App IDs and capabilities.**
    - Open `app/Darwin/ZenMobile.xcodeproj`. For each of the targets **ZenMobile App**
