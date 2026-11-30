@@ -7,12 +7,15 @@
 #
 # Called by upstream's build-all.sh (which downloads, verifies and patches the
 # NSS sources) from the libs/ directory, with `abspath` exported.
+#
+# NSS_IOS_ARCHS narrows it further: Xcode Cloud archives for devices only
+# (app/Darwin/ci_scripts), so it builds just arm64.
 set -euo pipefail
 
 NSS_SRC_PATH="$1"
 IOS_MIN_SDK_VERSION=17.0
 
-for ARCH in arm64 arm64-sim; do
+for ARCH in ${NSS_IOS_ARCHS:-arm64 arm64-sim}; do
   DIST_DIR="$(abspath "ios/${ARCH}/nss")"
   if [[ -d "$DIST_DIR" ]]; then
     echo "$DIST_DIR already exists. Skipping."

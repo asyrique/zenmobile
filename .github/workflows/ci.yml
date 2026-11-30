@@ -106,6 +106,16 @@ jobs:
         with:
           name: zencore-bindings
           path: core/swift/ZenCore/Sources
+      # Xcode Cloud (app/Darwin/ci_scripts) generates the bindings from the
+      # iOS static library instead of a macOS build: check they come out
+      # the same.
+      - name: Check bindings from the iOS library match
+        run: |
+          cp -R core/swift/ZenCore/Sources/ZenCore/Generated "$RUNNER_TEMP/swift"
+          cp -R core/swift/ZenCore/Sources/ZenCoreFFI/include "$RUNNER_TEMP/ffi"
+          scripts/generate-swift-bindings.sh core/target/aarch64-apple-ios/release/libzen_core.a
+          diff -r "$RUNNER_TEMP/swift" core/swift/ZenCore/Sources/ZenCore/Generated
+          diff -r "$RUNNER_TEMP/ffi" core/swift/ZenCore/Sources/ZenCoreFFI/include
       - uses: skiptools/actions/setup-skip@v1
         with:
           run-doctor: "false"
@@ -137,6 +147,20 @@ jobs:
             ARCHS=arm64 ONLY_ACTIVE_ARCH=YES \
             CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY=- DEVELOPMENT_TEAM= \
             SKIP_ACTION=none
+      # What Xcode Cloud archives for TestFlight, minus the signing: the
+      # Release build for devices, with the AutoFill extension embedded.
+      - name: Archive for devices (unsigned)
+        working-directory: app
+        run: |
+          xcodebuild archive \
+            -project Darwin/ZenMobile.xcodeproj \
+            -scheme "ZenMobile App" \
+            -destination generic/platform=iOS \
+            -archivePath ../build/ZenMobile.xcarchive \
+            -derivedDataPath ../build/DerivedData \
+            -skipPackagePluginValidation -skipMacroValidation \
+            CODE_SIGNING_ALLOWED=NO
+          test -d ../build/ZenMobile.xcarchive/Products/Applications/ZenMobile.app/PlugIns/ZenMobileCredentials.appex
       - uses: actions/upload-artifact@v4
         if: always()
         with:
